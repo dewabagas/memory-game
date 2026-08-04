@@ -1,0 +1,8 @@
+# Dependencies (re-downloadable, never commit)
+node_modules/
+
+# Compiled output (generated from our .ts files)
+dist/
+
+# OS / editor noise
+.DS_Store
