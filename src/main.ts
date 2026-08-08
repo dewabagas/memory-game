@@ -1,39 +1,76 @@
+type Status = "hidden" | "revealed" | "matched";
+
 interface Card {
   value: string;
-  revealed: boolean;
+  status: Status;
 }
 
-const app = document.getElementById("app");
+const app = document.getElementById("app")!;
+const restartButton = document.getElementById("restart")!;
 
-const deck: Card[] = [
-  { value: "🍎", revealed: false },
-  { value: "🍎", revealed: false },
-  { value: "🍌", revealed: false },
-  { value: "🍌", revealed: false },
-  { value: "🍒", revealed: false },
-  { value: "🍒", revealed: false },
-];
+const values = ["🍎", "🍌", "🍒", "🍇"];
 
-function createBoard(): void {
-  if (!app) return;
+let deck: Card[] = [];
+let tries = 0;
+function newGame(): void {
+  deck = [...values, ...values]
+    .map((value): Card => ({ value, status: "hidden" }))
+    .sort(() => Math.random() - 0.5);
+  tries = 0;
+  render();
+}
+
+function flip(index: number): void {
+  const card = deck[index];
+  const revealed = deck.filter((c) => c.status === "revealed");
+
+  if (card.status !== "hidden" || revealed.length === 2) return;
+
+  card.status = "revealed";
+
+  if (revealed.length === 1) {
+    tries++;
+    const first = revealed[0];
+    if (first.value === card.value) {
+      first.status = "matched";
+      card.status = "matched";
+    } else {
+      setTimeout(() => {
+        first.status = "hidden";
+        card.status = "hidden";
+        render();
+      }, 800);
+    }
+  }
+
+  render();
+}
+
+function render(): void {
+  app.innerHTML = "";
+
+  const info = document.createElement("p");
+  info.textContent = `Tries: ${tries}`;
+  app.appendChild(info);
+
+  if (deck.every((c) => c.status === "matched")) {
+    const win = document.createElement("p");
+    win.textContent = "🎉 You won!";
+    app.appendChild(win);
+  }
 
   const board = document.createElement("div");
   board.className = "board";
-
-  for (const card of deck) {
+  deck.forEach((card, index) => {
     const button = document.createElement("button");
-    button.className = "card";
-    button.addEventListener("click", () => flip(card, button));
+    button.className = "card " + card.status;
+    button.textContent = card.status === "hidden" ? "" : card.value;
+    button.onclick = () => flip(index);
     board.appendChild(button);
-  }
-
+  });
   app.appendChild(board);
 }
 
-function flip(card: Card, button: HTMLElement): void {
-  card.revealed = !card.revealed;
-  button.classList.toggle("revealed", card.revealed);
-  button.textContent = card.revealed ? card.value : "";
-}
+restartButton.onclick = newGame;
 
-createBoard();
+newGame();
