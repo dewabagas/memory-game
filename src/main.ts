@@ -7,12 +7,19 @@ interface Card {
 
 const app = document.getElementById("app")!;
 const restartButton = document.getElementById("restart")!;
+const countInput = document.getElementById("count") as HTMLInputElement;
 
-const values = ["🍎", "🍌", "🍒", "🍇"];
+const allFruits = ["🍎", "🍌", "🍒", "🍇", "🍊", "🍓", "🥝", "🍑"];
 
 let deck: Card[] = [];
 let tries = 0;
+
 function newGame(): void {
+  let pairCount = Number(countInput.value);
+  if (!pairCount || pairCount < 2) pairCount = 2;
+  if (pairCount > allFruits.length) pairCount = allFruits.length;
+
+  const values = allFruits.slice(0, pairCount);
   deck = [...values, ...values]
     .map((value): Card => ({ value, status: "hidden" }))
     .sort(() => Math.random() - 0.5);
@@ -72,5 +79,6 @@ function render(): void {
 }
 
 restartButton.onclick = newGame;
+countInput.onchange = newGame; 
 
 newGame();
